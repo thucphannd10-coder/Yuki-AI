@@ -1,0 +1,57 @@
+vi:"Mừng Thức-kun trở về!"
+});
+save();
+render();
+}
+
+function reply(t){
+if(/mệt|疲れ|つかれ/i.test(t)){
+face.textContent="🥺";
+return ["お疲れさま、Thứcくん。ゆっくり休んでね。","Anh vất vả rồi. Nghỉ ngơi nhé."];
+}
+if(/yêu|thích|好き/i.test(t)){
+face.textContent="🥰";
+return ["えへへ、嬉しいよ！","Ehehe, em vui lắm!"];
+}
+if(/buồn|悲しい/i.test(t)){
+face.textContent="😢";
+return ["どうしたの？話を聞くよ。","Có chuyện gì vậy? Em sẽ lắng nghe."];
+}
+if(/chào|こんにちは|おはよう/i.test(t)){
+face.textContent="😊";
+return ["こんにちは、Thứcくん！","Xin chào Thức-kun!"];
+}
+if(/ngủ|おやすみ/i.test(t)){
+face.textContent="😴";
+return ["おやすみ、いい夢を見てね。","Ngủ ngon và mơ đẹp nhé."];
+}
+face.textContent="🤔";
+return ["そうなんだ！もっと教えて。","Vậy à! Kể em nghe thêm nhé."];
+}
+
+document.getElementById("form").onsubmit=e=>{
+e.preventDefault();
+const t=input.value.trim();
+if(!t)return;
+history.push({role:"user",jp:t});
+const r=reply(t);
+history.push({role:"yuki",jp:r[0],vi:r[1]});
+input.value="";
+save();
+render();
+speak(r[0]);
+};
+
+document.getElementById("voice").onclick=()=>speak(last);
+document.getElementById("clear").onclick=()=>{
+if(confirm("Xóa toàn bộ lịch sử trò chuyện?")){
+history=[];
+greet();
+}
+};
+
+if(history.length===0)greet();
+else render();
+</script>
+</body>
+</html>
