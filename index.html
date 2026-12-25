@@ -1,57 +1,160 @@
-vi:"Mừng Thức-kun trở về!"
-});
-save();
-render();
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yuki AI</title>
+<style>
+body {
+font-family: -apple-system, sans-serif;
+background: linear-gradient(#cce6ff,#fce3f5);
+color: #34405b;
+margin: 0;
+padding: 20px;
+}
+main {max-width:500px;margin:auto;}
+header {text-align:center;}
+#face {
+font-size:80px;
+background:white;
+width:140px;
+height:140px;
+border-radius:50%;
+display:grid;
+place-items:center;
+margin:15px auto;
+}
+h1 {color:#4285c5;}
+#chat {
+background:#ffffffbb;
+border-radius:20px;
+padding:15px;
+height:35vh;
+overflow:auto;
+margin:20px 0;
+}
+.msg {
+padding:12px;
+border-radius:15px;
+margin:8px 0;
+overflow-wrap:anywhere;
+}
+.yuki {background:#d8eaff;}
+.user {background:#f9dced;}
+small {display:block;color:#667085;margin-top:5px;}
+form {display:flex;gap:8px;}
+input {
+flex:1;
+min-width:0;
+padding:12px;
+font-size:16px;
+border:1px solid #abc;
+border-radius:12px;
+}
+button {
+background:#548ed2;
+color:white;
+border:0;
+border-radius:12px;
+padding:12px;
+font-size:16px;
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div id="face">👧🏻</div>
+<h1>Yuki ゆき 💙</h1>
+<p>AI Companion 1.0</p>
+</header>
+<div id="chat"></div>
+<form id="form">
+<input id="input" placeholder="Nhắn cho Yuki..." required>
+<button>Gửi</button>
+</form>
+<p><button id="voice">🔊 Đọc lại</button></p>
+</main>
+<script>
+const chat=document.getElementById("chat");
+const face=document.getElementById("face");
+const input=document.getElementById("input");
+let messages=[];
+let last="";
+try {
+messages=JSON.parse(localStorage.getItem("yuki")||"[]");
+} catch(e) {messages=[];}
+
+function speak(t){
+if(!("speechSynthesis" in window)) return;
+speechSynthesis.cancel();
+const u=new SpeechSynthesisUtterance(t);
+u.lang="ja-JP";
+u.rate=0.9;
+speechSynthesis.speak(u);
 }
 
-function reply(t){
-if(/mệt|疲れ|つかれ/i.test(t)){
-face.textContent="🥺";
-return ["お疲れさま、Thứcくん。ゆっくり休んでね。","Anh vất vả rồi. Nghỉ ngơi nhé."];
+function render(){
+chat.innerHTML="";
+messages.forEach(m=>{
+const d=document.createElement("div");
+d.className="msg "+m.role;
+d.textContent=m.jp;
+if(m.vi){
+const s=document.createElement("small");
+s.textContent=m.vi;
+d.appendChild(s);
 }
-if(/yêu|thích|好き/i.test(t)){
-face.textContent="🥰";
-return ["えへへ、嬉しいよ！","Ehehe, em vui lắm!"];
+chat.appendChild(d);
+if(m.role==="yuki") last=m.jp;
+});
+chat.scrollTop=chat.scrollHeight;
+try{
+localStorage.setItem("yuki",JSON.stringify(messages.slice(-100)));
+}catch(e){}
 }
-if(/buồn|悲しい/i.test(t)){
-face.textContent="😢";
-return ["どうしたの？話を聞くよ。","Có chuyện gì vậy? Em sẽ lắng nghe."];
+
+if(messages.length===0){
+messages.push({
+role:"yuki",
+jp:"おかえり、Thứcくん！💙",
+vi:"Mừng Thức-kun trở về!"
+});
 }
-if(/chào|こんにちは|おはよう/i.test(t)){
-face.textContent="😊";
-return ["こんにちは、Thứcくん！","Xin chào Thức-kun!"];
-}
-if(/ngủ|おやすみ/i.test(t)){
-face.textContent="😴";
-return ["おやすみ、いい夢を見てね。","Ngủ ngon và mơ đẹp nhé."];
-}
-face.textContent="🤔";
-return ["そうなんだ！もっと教えて。","Vậy à! Kể em nghe thêm nhé."];
-}
+render();
 
 document.getElementById("form").onsubmit=e=>{
 e.preventDefault();
 const t=input.value.trim();
 if(!t)return;
-history.push({role:"user",jp:t});
-const r=reply(t);
-history.push({role:"yuki",jp:r[0],vi:r[1]});
+messages.push({role:"user",jp:t});
+let jp="そうなんだ！もっと教えて。";
+let vi="Vậy à! Kể em nghe thêm nhé.";
+face.textContent="🤔";
+if(/mệt|疲れ/i.test(t)){
+jp="お疲れさま。ゆっくり休んでね。";
+vi="Anh vất vả rồi. Nghỉ ngơi nhé.";
+face.textContent="🥺";
+}else if(/chào|こんにちは/i.test(t)){
+jp="こんにちは、Thứcくん！";
+vi="Xin chào Thức-kun!";
+face.textContent="😊";
+  }else if(/yêu|好き/i.test(t)){
+jp="えへへ、嬉しいよ！";
+vi="Ehehe, em vui lắm!";
+face.textContent="🥰";
+}else if(/buồn|悲しい/i.test(t)){
+jp="どうしたの？話を聞くよ。";
+vi="Có chuyện gì vậy? Em sẽ lắng nghe.";
+face.textContent="😢";
+}
+messages.push({role:"yuki",jp,vi});
 input.value="";
-save();
 render();
-speak(r[0]);
+speak(jp);
 };
 
 document.getElementById("voice").onclick=()=>speak(last);
-document.getElementById("clear").onclick=()=>{
-if(confirm("Xóa toàn bộ lịch sử trò chuyện?")){
-history=[];
-greet();
-}
-};
-
-if(history.length===0)greet();
-else render();
 </script>
 </body>
 </html>
